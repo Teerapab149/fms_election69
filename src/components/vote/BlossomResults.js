@@ -36,7 +36,7 @@ import {
 import { BlossomTopBar } from "../home/BlossomHome";
 import { BlossomBaseStyles, blossomTheme } from "../home/BlossomTheme";
 import { useGlobalConfig, useActiveTemplateId } from "../../contexts/GlobalConfigContext";
-import { resolveVerdict } from "../../utils/electionVerdict";
+import { resolveVerdict, featuredBadge } from "../../utils/electionVerdict";
 
 const pad2 = (n) => String(n ?? 0).padStart(2, "0");
 const fmt = (n) => (typeof n === "number" ? n.toLocaleString("en-US") : n);
@@ -132,6 +132,7 @@ export default function BlossomResults({
   // ตัดสินที่ resolveVerdict() ที่เดียว — เสมอกันคืน null (เดิมเงียบ ๆ เอาตัวแรกใน array)
   const verdict = useMemo(() => resolveVerdict(candidates, { revealed }), [candidates, revealed]);
   const winnerId = verdict.featured?.id ?? null;
+  const badge = featuredBadge(verdict);
   const undecided = revealed && (verdict.outcome === 'tie' || verdict.outcome === 'no-votes');
   const undecidedNote = verdict.outcome === 'tie'
     ? 'คะแนนสูงสุดเสมอกัน ยังประกาศผลไม่ได้ รอคณะกรรมการชี้ขาด'
@@ -253,7 +254,7 @@ export default function BlossomResults({
                             <span className="bl-rrow__name">
                               {c.name}
                               {isWin && <span className="bl-rrow__dia" aria-hidden="true" />}
-                              {isWin && <span className="bl-rrow__tag"><span className="bl-thai bl-thai--nw">ผู้ชนะ</span>  <span className="bl-nw">WINNER</span></span>}
+                              {isWin && <span className="bl-rrow__tag"><span className="bl-thai bl-thai--nw">{badge.th}</span>  <span className="bl-nw">{badge.en}</span></span>}
                             </span>
                           </span>
                           <span className="bl-rrow__data">

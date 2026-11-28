@@ -101,6 +101,9 @@ export default function FmsOfficialSingleParty({
     firstImage(party?.groupImageUrls) || firstImage(party?.officialImageUrl) || firstImage(party?.mobileHeroImage)
   );
   const name = party?.name || "";
+  // Most real party names already begin with "พรรค" (พรรคแสงอรุณ). Prefixing it
+  // again printed "รับรองให้ พรรค พรรคแสงอรุณ". Add the word only when it is missing.
+  const partyTitle = name.trim().startsWith("พรรค") ? name.trim() : `พรรค ${name}`;
 
   const choices = useMemo(() => {
     const out = [];
@@ -110,7 +113,7 @@ export default function FmsOfficialSingleParty({
         // spaces around the name on purpose: Thai does not space between words,
         // but a Latin party name butted straight against สรรพนาม reads as one
         // unbroken run — "ให้พรรคThe Unity Concord Of FMS 2เข้า"
-        sub: name ? `เห็นชอบให้พรรค ${name} เข้าดำรงตำแหน่ง` : "เห็นชอบให้พรรคนี้เข้าดำรงตำแหน่ง",
+        sub: name ? `เห็นชอบให้${partyTitle} เข้าดำรงตำแหน่ง` : "เห็นชอบให้พรรคนี้เข้าดำรงตำแหน่ง",
       });
     }
     if (specialOptions?.disapprove) {
@@ -126,7 +129,7 @@ export default function FmsOfficialSingleParty({
       });
     }
     return out;
-  }, [party?.id, name, specialOptions]);
+  }, [party?.id, name, partyTitle, specialOptions]);
 
   const chosen = choices.find((c) => c.id === selectedPartyId) || null;
 
@@ -168,7 +171,7 @@ export default function FmsOfficialSingleParty({
                   between words, but a Latin party name butted against it reads
                   as one run: "ให้พรรคThe Unity Concord Of FMS 2บริหาร" */}
               <h1>
-                รับรองให้<span className="fo-sb__party">พรรค {name}</span>
+                รับรองให้<span className="fo-sb__party">{partyTitle}</span>
                 บริหารสโมสรนักศึกษาหรือไม่
               </h1>
               {party?.slogan && <p className="fo-sb__slogan">{party.slogan}</p>}
