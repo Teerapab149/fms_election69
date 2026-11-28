@@ -79,11 +79,11 @@ function Option({ opt, selected, onSelect, onViewDetails, editorMode }) {
             role="link"
             tabIndex={0}
             className="fo-opt__details"
-            onClick={(e) => { e.stopPropagation(); if (!editorMode) onViewDetails(opt.party); }}
+            onClick={(e) => { e.stopPropagation(); if (!editorMode) onViewDetails(opt.id); }}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault(); e.stopPropagation();
-                if (!editorMode) onViewDetails(opt.party);
+                if (!editorMode) onViewDetails(opt.id);
               }
             }}
           >
@@ -106,9 +106,7 @@ export default function FmsOfficialVote({
   const options = useMemo(() => {
     const abstain = specialOptions?.abstain;
     const out = [];
-    // `party` keeps the record as it came in: the details sheet (PartyDetailModal,
-    // owned by app/vote/page.js) reads it as a party, not as a ballot row.
-    regularParties.forEach((p) => out.push({ ...p, party: p, kind: "party", label: p.name, sub: p.slogan || "" }));
+    regularParties.forEach((p) => out.push({ ...p, kind: "party", label: p.name, sub: p.slogan || "" }));
     if (abstain) out.push({ ...abstain, kind: "abstain", label: "งดออกเสียง", en: "Abstain", sub: "ใช้สิทธิ์โดยไม่เลือกผู้สมัครรายใด" });
     return out;
   }, [regularParties, specialOptions]);
