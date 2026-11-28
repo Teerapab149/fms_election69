@@ -1048,7 +1048,7 @@ psql "$MAINT_DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/sql/annual-reset.sql
 | สิ่งที่ reset ทำ | สิ่งที่ยังต้องเตรียมเอง |
 |---|---|
 | ลบ `Ballot` ทั้งหมด เริ่มเลขบัตรใหม่ และคืน `ChainHead` เป็น `GENESIS`, seq 0 | เก็บ backup/กุญแจของปีเดิมก่อนล้าง |
-| ตั้ง `User.isVoted=false`, `votedAt=NULL` **ให้ผู้ใช้ทุกคน ไม่กรองชั้นปี** | ไม่ล้าง `isFormCompleted` ไม่ลบผู้ใช้ ไม่เลื่อนชั้นปีหรือ retire ให้ |
+| ตั้ง `User.isVoted=false`, `votedAt=NULL` และ `isFormCompleted=false` **ให้ผู้ใช้ทุกคน ไม่กรองชั้นปี** | ไม่ลบผู้ใช้ ไม่เลื่อนชั้นปีหรือ retire ให้ (การลบข้อมูลรายคนอยู่ใน §5.3) |
 | คะแนนทุก Candidate เป็น 0 | รายชื่อพรรค สมาชิก และรูปยังอยู่ ต้องตกลงกับสโมสรฯ ว่าจะใช้ต่อหรือเอาออก |
 | ตั้ง `globalConfig.ballotsAnonymized=false` และลบคีย์ `certifiedBy`/`certifiedAt`/`certifiedByUsername`/`certifiedTally`/`certifiedBallots`/`certifiedChainHead` | ไม่เปลี่ยนวันเวลาเลือกตั้ง ต้องตั้งของปีใหม่เองใน "ตั้งค่าทั่วไป" |
 | ลบคีย์ `resultsRevealedAt` (ธงว่าเคยประกาศผลขณะมีบัตรในหีบ) หีบจึงกลับมาเปิดได้ | เป็นทางเดียวที่ปลดล็อก "ประกาศผลแล้วเปิดหีบไม่ได้" หลังซ้อมจนถึงประกาศผลจึงต้องรันไฟล์นี้ |
