@@ -330,14 +330,15 @@ export default function ResultsPage() {
             .sort((a, b) => allowedYears.indexOf(a.name.trim()) - allowedYears.indexOf(b.name.trim()))
           : [];
 
-        // Mapping Names (M -> Male, F -> Female)
+        // The site is Thai first: show ชาย / หญิง (the API already sends these),
+        // and fold any stray M / F / male / female into them.
         const genderMap = {
-          'm': 'Male',
-          'f': 'Female',
-          'ชาย': 'Male',
-          'หญิง': 'Female',
-          'male': 'Male',
-          'female': 'Female'
+          'm': 'ชาย',
+          'f': 'หญิง',
+          'ชาย': 'ชาย',
+          'หญิง': 'หญิง',
+          'male': 'ชาย',
+          'female': 'หญิง'
         };
 
         const processedGender = data.stats.byGender ? data.stats.byGender.map(g => ({
@@ -345,7 +346,7 @@ export default function ResultsPage() {
           name: genderMap[String(g.name).toLowerCase()] || g.name
         })) : [];
 
-        const genderOrder = ['Male', 'Female'];
+        const genderOrder = ['ชาย', 'หญิง'];
         const sortedByGender = processedGender.sort((a, b) => {
           const indexA = genderOrder.indexOf(a.name);
           const indexB = genderOrder.indexOf(b.name);

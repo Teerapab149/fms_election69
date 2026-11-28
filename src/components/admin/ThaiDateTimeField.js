@@ -81,6 +81,19 @@ export default function ThaiDateTimeField({ id, value, onChange, defaultTime = {
   const rootRef = useRef(null);
   const hourRef = useRef(null);
   const minuteRef = useRef(null);
+  // The popover hangs from the field's left edge. In the right-hand column of the
+  // settings row (ปิดหีบ) at a 1024 px window it ran 65 px past the screen, cutting
+  // off the minute box and "เสร็จ". When there is no room to the right, hang it
+  // from the right edge instead.
+  const [alignRight, setAlignRight] = useState(false);
+  const toggleOpen = () => {
+    if (!open && rootRef.current && typeof window !== "undefined") {
+      const r = rootRef.current.getBoundingClientRect();
+      const popW = Math.min(320, window.innerWidth - 32);
+      setAlignRight(r.left + popW > window.innerWidth - 16 && r.right - popW >= 16);
+    }
+    setOpen((o) => !o);
+  };
   const popId = useId();
 
   // re-centre on the chosen month every time it opens
@@ -127,7 +140,7 @@ export default function ThaiDateTimeField({ id, value, onChange, defaultTime = {
   return (
     <div ref={rootRef} className="relative">
       <button
-        id={id} type="button" onClick={() => setOpen((o) => !o)}
+        id={id} type="button" onClick={toggleOpen}
         aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? popId : undefined}
         className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border bg-white text-left transition-colors focus:outline-none focus:ring-2 focus:ring-[#8A2680]/15 ${open ? "border-[#8A2680]" : "border-slate-200 hover:border-slate-300"}`}
       >
@@ -144,7 +157,7 @@ export default function ThaiDateTimeField({ id, value, onChange, defaultTime = {
 
       {open && (
         <div id={popId} role="dialog" aria-label="เลือกวันและเวลา"
-          className="absolute z-30 mt-2 left-0 w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
+          className={`absolute z-30 mt-2 ${alignRight ? "right-0" : "left-0"} w-[min(320px,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl`}>
           {/* month */}
           <div className="flex items-center justify-between mb-3">
             <button type="button" onClick={() => step(-1)} aria-label={`${stepLabel}ก่อนหน้า`}

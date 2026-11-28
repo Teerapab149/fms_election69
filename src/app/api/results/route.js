@@ -131,10 +131,28 @@ async function buildResultsBody(isAdmin) {
   // merged, so "M" and "ชาย" are one row. Counts only: never a party.
   const UNKNOWN = 'ไม่ระบุ';
   const GENDER_LABEL = { m: 'ชาย', male: 'ชาย', 'ชาย': 'ชาย', f: 'หญิง', female: 'หญิง', 'หญิง': 'หญิง' };
+  // import-students stores the registry's branch CODE (subKeyid) in User.major and
+  // the branch name beside it in subMajorNameThai, so the breakdown used to read
+  // "00", "01". Show the name wherever the registry gave one for that code; a code
+  // with no known name (an SSO-only account, an old import) stays as it is.
+  const majorName = new Map();
+  if (showBreakdown && started) {
+    const named = await db.user.findMany({
+      where: { major: { not: null }, subMajorNameThai: { not: null } },
+      distinct: ['major'],
+      select: { major: true, subMajorNameThai: true },
+    });
+    for (const u of named) {
+      const code = String(u.major).trim();
+      const name = String(u.subMajorNameThai).trim();
+      if (code && name) majorName.set(code, name);
+    }
+  }
   const labelOf = (raw, key) => {
     const v = raw == null ? '' : String(raw).trim();
     if (v === '') return UNKNOWN;
     if (key === 'gender') return GENDER_LABEL[v.toLowerCase()] || v;
+    if (key === 'major') return majorName.get(v) || v;
     return v;
   };
   const sumBy = (rows, key) => {
