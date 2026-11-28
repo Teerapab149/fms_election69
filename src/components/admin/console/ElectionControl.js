@@ -397,6 +397,10 @@ export default function ElectionControl({ onGoTab }) {
 
   const [isErrorOpen, setIsErrorOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState({ title: "", msg: "" });
+  // A refused certification (numbers missing or not matching) is shown inside the
+  // certify window, which stays open with what was typed, instead of closing it
+  // and making staff type every count again.
+  const [certifyError, setCertifyError] = useState("");
 
   // re-read after every action instead of flipping local state: another admin
   // may have changed something in the meantime, and the screen must show what
@@ -407,6 +411,7 @@ export default function ElectionControl({ onGoTab }) {
     if (!activeModal) return;
 
     setProcessing(true);
+    setCertifyError("");
     try {
       const action = activeModal;
       const body = { action };
@@ -428,9 +433,8 @@ export default function ElectionControl({ onGoTab }) {
         body: JSON.stringify(body),
       });
 
-      setActiveModal(null);
-
       if (res.ok) {
+        setActiveModal(null);
         if (action === "SET_MODE") {
           setSuccessMessage({ title: "บันทึกสำเร็จ!", msg: `เปลี่ยนโหมดระบบเป็น ${MODE_LABEL[pendingMode] || pendingMode} เรียบร้อยแล้ว` });
         } else if (action === "SET_SHOW_RESULT") {
@@ -446,12 +450,22 @@ export default function ElectionControl({ onGoTab }) {
         refresh();
       } else {
         const errData = await res.json().catch(() => ({}));
-        setErrorMessage({ title: `ดำเนินการไม่สำเร็จ (${res.status})`, msg: errData.error || res.statusText });
+        if (action === "ANONYMIZE_BALLOTS" && (res.status === 400 || res.status === 409)) {
+          setCertifyError(errData.error || "รับรองผลไม่สำเร็จ ตรวจตัวเลขที่กรอกแล้วลองใหม่");
+          refresh();
+          return;
+        }
+        setActiveModal(null);
+        setErrorMessage({ title: "ดำเนินการไม่สำเร็จ", msg: errData.error || res.statusText });
         setIsErrorOpen(true);
         refresh();
       }
     } catch (error) {
       console.error("Action failed!", error);
+      // the request never got an answer: keep the certify window and its numbers,
+      // close any other confirm as before
+      if (activeModal === "ANONYMIZE_BALLOTS") setCertifyError("ติดต่อเซิร์ฟเวอร์ไม่สำเร็จ ตัวเลขที่กรอกยังอยู่ ลองกดยืนยันอีกครั้ง");
+      else setActiveModal(null);
     } finally {
       setProcessing(false);
     }
@@ -595,9 +609,10 @@ export default function ElectionControl({ onGoTab }) {
           ANONYMIZE_BALLOTS still deletes nothing, see dashboard/route.js */}
       <CertifyModal
         isOpen={activeModal === "ANONYMIZE_BALLOTS"}
-        onClose={() => setActiveModal(null)}
+        onClose={() => { setActiveModal(null); setCertifyError(""); }}
         onConfirm={(recount) => handleConfirmAction({ recount })}
         isLoading={processing}
+        error={certifyError}
       />
     </div>
   );

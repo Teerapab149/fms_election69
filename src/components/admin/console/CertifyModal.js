@@ -28,7 +28,7 @@ function optionLabel(c) {
   return c.number > 0 ? `เบอร์ ${c.number} ${c.name}` : c.name;
 }
 
-export default function CertifyModal({ isOpen, onClose, onConfirm, isLoading = false }) {
+export default function CertifyModal({ isOpen, onClose, onConfirm, isLoading = false, error = "" }) {
   const [options, setOptions] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [values, setValues] = useState({});
@@ -97,6 +97,7 @@ export default function CertifyModal({ isOpen, onClose, onConfirm, isLoading = f
             <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 leading-relaxed">{STAFF_ONLY_MESSAGE}</p>
           )}
           {!notStaff && loadError && <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{loadError}</p>}
+          {!notStaff && error && <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
           {!notStaff && !options && !loadError && (
             <p className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="w-4 h-4 animate-spin" aria-hidden /> กำลังโหลดรายการตัวเลือก</p>
           )}
