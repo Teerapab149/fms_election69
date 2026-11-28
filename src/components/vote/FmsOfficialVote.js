@@ -79,11 +79,11 @@ function Option({ opt, selected, onSelect, onViewDetails, editorMode }) {
             role="link"
             tabIndex={0}
             className="fo-opt__details"
-            onClick={(e) => { e.stopPropagation(); if (!editorMode) onViewDetails(opt.id); }}
+            onClick={(e) => { e.stopPropagation(); if (!editorMode) onViewDetails(opt); }}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault(); e.stopPropagation();
-                if (!editorMode) onViewDetails(opt.id);
+                if (!editorMode) onViewDetails(opt);
               }
             }}
           >

@@ -43,7 +43,7 @@ import {
 import { ReceiptTopBar } from "../home/ReceiptHome";
 import { ReceiptBaseStyles, receiptTheme } from "../home/ReceiptTheme";
 import { useGlobalConfig, useActiveTemplateId } from "../../contexts/GlobalConfigContext";
-import { resolveVerdict } from "../../utils/electionVerdict";
+import { resolveVerdict, featuredBadge } from "../../utils/electionVerdict";
 
 const pad2 = (n) => String(n ?? 0).padStart(2, "0");
 const fmt = (n) => (typeof n === "number" ? n.toLocaleString("en-US") : n);
@@ -135,6 +135,7 @@ export default function ReceiptResults({
   // ตัดสินที่ resolveVerdict() ที่เดียว — เสมอกันคืน null (เดิมเงียบ ๆ เอาตัวแรกใน array)
   const verdict = useMemo(() => resolveVerdict(candidates, { revealed }), [candidates, revealed]);
   const winnerId = verdict.featured?.id ?? null;
+  const badge = featuredBadge(verdict);
   const undecided = revealed && (verdict.outcome === 'tie' || verdict.outcome === 'no-votes');
   const undecidedNote = verdict.outcome === 'tie'
     ? 'คะแนนสูงสุดเสมอกัน ยังประกาศผลไม่ได้ รอคณะกรรมการชี้ขาด'
@@ -269,7 +270,7 @@ export default function ReceiptResults({
                   </div>
                   <span className="rc-herostamp" aria-hidden="true">
                     <span className="rc-herostamp__ring" />
-                    <span className="rc-herostamp__txt">ผู้ชนะ<em>WINNER</em></span>
+                    <span className="rc-herostamp__txt">{badge.th}<em>{badge.en}</em></span>
                   </span>
                 </section>
               )}

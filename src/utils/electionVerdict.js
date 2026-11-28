@@ -140,3 +140,16 @@ export function candidateLabel(c) {
   if (n !== null && n > 0) return c?.name || '';
   return n === ABSTAIN_NUMBER ? 'งดออกเสียง' : 'ไม่รับรอง';
 }
+
+/**
+ * คำบนป้ายของแถวที่ resolveVerdict ชูไว้ (verdict.featured)
+ *
+ * บัตรพรรคเดียวไม่ใช่การแข่ง แถวที่ชูอาจเป็น "ไม่รับรอง" ป้าย "ผู้ชนะ" พร้อมถ้วยบนแถวนั้น
+ * อ่านเหมือนตัวเลือกไม่รับรองไปชนะใครมา จึงใช้คำว่า "เสียงข้างมาก" ซึ่งจริงทั้งสองทาง
+ * และไม่มีถ้วย หลายพรรคยังเป็น "ผู้ชนะ" ตามเดิม
+ * @returns {{ th: string, en: string, trophy: boolean }}
+ */
+export function featuredBadge(verdict) {
+  if (verdict?.mode === 'single') return { th: 'เสียงข้างมาก', en: 'MAJORITY', trophy: false };
+  return { th: 'ผู้ชนะ', en: 'WINNER', trophy: true };
+}

@@ -139,6 +139,17 @@ export async function PUT(request) {
     // merge below) instead of refused like the certification keys.
     delete rest.resultsRevealedAt;
     delete rest.adminSessionsEndedAt;   // server-side session bookkeeping (F8), same treatment
+    // GET returns the stored certification keys too, and annual-reset.sql leaves
+    // ballotsAnonymized = false behind, so after every yearly reset the settings
+    // form sent that key back unchanged and every save was refused (403, with no
+    // message on screen): the committee could not set the new year's dates. A key
+    // echoed back with the value already stored changes nothing and is dropped;
+    // only an attempt to change one is refused. Dropping never writes the key, so
+    // a certification that lands between this read and the write below is kept.
+    const storedForCert = (await db.systemConfig.findFirst({ where: { id: 1 }, select: { globalConfig: true } }))?.globalConfig ?? {};
+    for (const k of CERT_KEYS) {
+      if (k in rest && JSON.stringify(rest[k]) === JSON.stringify(storedForCert[k])) delete rest[k];
+    }
     const attempted = CERT_KEYS.filter((k) => k in rest);
     if (attempted.length > 0) {
       return NextResponse.json(

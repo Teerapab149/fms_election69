@@ -19,7 +19,7 @@ import { BarChart3, Lock, Clock, Trophy } from "lucide-react";
 import FmsOfficialShell from "./FmsOfficialShell";
 import { useGlobalConfig } from "../../contexts/GlobalConfigContext";
 import { fmsMeta } from "../home/FmsOfficialChrome";
-import { resolveVerdict } from "../../utils/electionVerdict";
+import { resolveVerdict, featuredBadge } from "../../utils/electionVerdict";
 
 const fmtInt = (n) => (typeof n === "number" ? n.toLocaleString("en-US") : n ?? 0);
 
@@ -50,6 +50,7 @@ export default function FmsOfficialResults({
   // ตัดมันออกจาก pool ให้แล้ว และคุมกติกาเสมอ/คะแนน 0 ให้เหมือนกันทุกธีม
   const verdict = resolveVerdict(candidates, { revealed: isRevealed });
   const winnerId = verdict.featured?.id ?? null;
+  const badge = featuredBadge(verdict);
   const undecided = isRevealed && (verdict.outcome === 'tie' || verdict.outcome === 'no-votes');
   const undecidedNote = verdict.outcome === 'tie'
     ? 'คะแนนสูงสุดเสมอกัน ยังประกาศผู้ชนะไม่ได้ รอคณะกรรมการชี้ขาด'
@@ -198,7 +199,7 @@ export default function FmsOfficialResults({
                   <span className="fo-race__name">
                     {label(c)}
                     {c.id === winnerId && (
-                      <span className="fo-race__win"><Trophy size={13} aria-hidden /> ผู้ชนะ</span>
+                      <span className="fo-race__win">{badge.trophy && <Trophy size={13} aria-hidden />} {badge.th}</span>
                     )}
                   </span>
                   <span className="fo-race__figs">
