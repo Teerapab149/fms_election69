@@ -130,7 +130,7 @@ e2e ใช้ฐานข้อมูลทดสอบแยก (`<ชื่อ
 [docs/ADMIN-GUIDE.md](docs/ADMIN-GUIDE.md) สำหรับสโมสรนักศึกษา (หน้าแอดมิน ไม่มีคำสั่งให้พิมพ์เลย)
 
 เปลี่ยนปีการศึกษา ทำตามลำดับ: `npm run archive-year`, สำรองข้อมูล, `scripts/sql/annual-reset.sql`,
-`scripts/sql/purge-voter-data.sql` (ลบข้อมูลรายคนตามที่หน้า /privacy บอกไว้), `npm run import-students -- <ไฟล์รายชื่อ>`,
+`scripts/sql/purge-voter-data.sql` (ถ้าคณะเลือกลบข้อมูลรายคนของปีเก่า), `npm run import-students -- <ไฟล์รายชื่อ>`,
 ตั้งวันและเลือกธีมในหน้า admin, key ceremony ชุดใหม่ของปีนั้น แล้วปิดท้ายด้วย `npm run preflight`
 รายละเอียดอยู่ใน `docs/STAFF-IT-GUIDE.md` §5
 
