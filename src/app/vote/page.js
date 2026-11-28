@@ -273,7 +273,9 @@ export default function VotePage() {
           specialOptions={specialOptions}
           selectedPartyId={selectedPartyId}
           onSelect={handleSelectParty}
-          onViewDetails={handleViewDetails}
+          // FMS Official sends the student to the full party page instead of a
+          // sheet; source=vote gives that page its "กลับไปลงคะแนน" button.
+          onViewDetails={(p) => { if (p?.number != null) router.push(`/party?id=${p.number}&source=vote`); }}
           isSingleParty={isSingleParty}
           user={session?.user}
           isSubmitting={busy}
