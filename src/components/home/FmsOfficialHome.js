@@ -70,7 +70,7 @@ export default function FmsOfficialHome({
       const now = Date.now();
       const start = ELECTION_START instanceof Date ? ELECTION_START.getTime() : NaN;
       const end = ELECTION_END instanceof Date ? ELECTION_END.getTime() : NaN;
-      if (!isNaN(start) && now < start) { setCd({ label: "เปิดลงคะแนนในอีก", over: false, ...split(start - now) }); return; }
+      if (!isNaN(start) && now < start) { setCd({ label: "เปิดลงคะแนนในอีก", over: false, before: true, ...split(start - now) }); return; }
       if (!isNaN(end) && now < end) { setCd({ label: "เหลือเวลาลงคะแนน", over: false, ...split(end - now) }); return; }
       setCd({ label: "ปิดการลงคะแนนแล้ว", d: 0, h: 0, m: 0, s: 0, over: true });
     };
@@ -114,7 +114,17 @@ export default function FmsOfficialHome({
     electionStatus: initialData?.electionStatus,
     userData: session?.user ? { ...(initialData?.userData || {}), isVoted: isVotedReal } : initialData?.userData,
   });
-  const voteState = editorMode ? "notVoted" : (resolveElementState("voteCTA-button", runtimeCtx) || "login");
+  const resolvedState = editorMode ? "notVoted" : (resolveElementState("voteCTA-button", runtimeCtx) || "login");
+  // The resolver has no "not open yet" state: before the start time under AUTO it
+  // answers login / notVoted, which the status pill read as "เปิดรับลงคะแนน" and
+  // the button as "เข้าสู่หน้าลงคะแนน" while the countdown said the box opens later.
+  // The countdown already knows the box is not open, so use the "closed" state this
+  // page carries for exactly that. OPEN mode ignores the schedule and is left alone.
+  const systemMode = initialData?.systemConfig?.systemMode || "AUTO";
+  const voteState = !editorMode && cd.before && systemMode === "AUTO"
+    && (resolvedState === "login" || resolvedState === "notVoted")
+    ? "closed"
+    : resolvedState;
 
   const CTA_BASE = {
     login:    { label: "เข้าสู่ระบบเพื่อลงคะแนน", note: "ยืนยันตัวตนด้วยบัญชี PSU Passport", action: "signin", disabled: false },
