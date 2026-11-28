@@ -15,6 +15,11 @@ import { buildCertifiedRecord, checkRecount, explainVerifyFailure, readCertified
 // they are read and written under a row lock: two admins pressing "reopen" and
 // "publish" at the same moment must not each pass against the old row.
 async function lockedConfig(tx) {
+  // A fresh install (migrate deploy, no seed) has no SystemConfig row until the
+  // settings form is first saved. STAFF-IT-GUIDE §3.4 has staff set PAUSE before
+  // that, and the update below then failed with a 500. Create the default row
+  // first; on every later call this changes nothing.
+  await tx.systemConfig.upsert({ where: { id: 1 }, create: { id: 1 }, update: {} });
   await tx.$queryRaw`SELECT id FROM "SystemConfig" WHERE id = 1 FOR UPDATE`;
   return tx.systemConfig.findUnique({ where: { id: 1 } });
 }
