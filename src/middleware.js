@@ -61,7 +61,8 @@ function buildCsp(nonce) {
     // previews in the admin console
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    `connect-src 'self'${dev ? " ws: wss:" : ""}`,
+    // web-consent.psu.ac.th = API ของแบนเนอร์ยินยอมคุกกี้ (components/PsuConsent.js)
+    `connect-src 'self' https://web-consent.psu.ac.th${dev ? " ws: wss:" : ""}`,
     // success page embeds the evaluation Google Form; admin chooser embeds our own pages
     "frame-src 'self' https://docs.google.com https://forms.gle",
     "frame-ancestors 'self'",

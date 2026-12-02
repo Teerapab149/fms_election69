@@ -335,6 +335,7 @@ BASE_PATH=
 NEXT_PUBLIC_BASE_PATH=
 ASSET_PREFIX=
 NEXT_PUBLIC_ENABLE_MOCK_LOGIN=false
+PSU_CONSENT_SITE_KEY="REPLACE_PSU_CONSENT_SITE_KEY"
 ```
 
 | ค่า | เอามาจากไหน / ใช้ทำอะไร |
@@ -352,6 +353,7 @@ NEXT_PUBLIC_ENABLE_MOCK_LOGIN=false
 | `BALLOT_CHAIN_SECRET` | secret ตรวจความต่อเนื่องของบัตร ได้จากพิธีเดียวกัน |
 | `BASE_PATH`, `NEXT_PUBLIC_BASE_PATH`, `ASSET_PREFIX` | ว่างทั้งสามเมื่อให้บริการที่ root ของโดเมนปัจจุบัน |
 | `NEXT_PUBLIC_ENABLE_MOCK_LOGIN` | ตั้ง `false` เพื่อไม่คงค่าทดสอบไว้ใน config; ด่านฝั่งเซิร์ฟเวอร์ที่ปิด mock login จริงคือ `NODE_ENV=production` ซึ่ง compose/Dockerfile กำหนดให้ จึงต้องคง production mode ด้วย |
+| `PSU_CONSENT_SITE_KEY` | site key ของแบนเนอร์ยินยอมคุกกี้ ขอจากผู้ดูแล web-consent.psu.ac.th เว้นว่างได้ แบนเนอร์จะไม่ขึ้น แก้ค่าแล้ว restart อย่างเดียว ไม่ต้อง build ใหม่ |
 | `BACKUP_INTERVAL_HOURS` | ไม่ต้องใส่ถ้าพอใจค่าเริ่มต้น: service `backup` สำรองทุกกี่ชั่วโมง (จำนวนเต็ม ค่าเริ่มต้น 6) หน้าตรวจความพร้อมใช้ค่านี้ตัดสินว่า backup เก่าเกินไปหรือยัง |
 | `RETENTION_DAYS` | ไม่ต้องใส่ถ้าพอใจค่าเริ่มต้น: เก็บไฟล์ใน `backups/` กี่วัน (ค่าเริ่มต้น 14) ลบของเก่าหลังรอบใหม่ผ่านการตรวจแล้วเท่านั้น |
 | `BACKUP_PG_IMAGE` | ไม่ต้องใส่กรณี B: อิมเมจที่มี `pg_dump` ของ service `backup` (ค่าเริ่มต้น `postgres:15-alpine` รุ่นเดียวกับ `db`) กรณี A ต้องเป็นรุ่นหลักไม่ต่ำกว่า PostgreSQL ของคณะ เช่น `postgres:16-alpine` |
