@@ -4,6 +4,7 @@ import './globals.css';
 import './fonts/fonts.css';
 import Providers from "../components/Providers";
 import ImageErrorGuard from "../components/ImageErrorGuard";
+import PsuConsent from "../components/PsuConsent";
 
 import { getServerSession } from "next-auth";
 import { authOptions } from "../lib/auth";
@@ -131,6 +132,9 @@ export default async function RootLayout({ children }) {
           <ImageErrorGuard />
           <div className="fms-app">{children}</div>
         </Providers>
+
+        {/* แบนเนอร์ยินยอมคุกกี้ของมหาวิทยาลัย โหลดเมื่อตั้ง PSU_CONSENT_SITE_KEY เท่านั้น */}
+        <PsuConsent />
 
       </body>
     </html>

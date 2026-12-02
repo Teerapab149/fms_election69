@@ -46,6 +46,8 @@ services:
       # no longer used by the app; remove from .env after rotating (see runbook).
       - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
       - ADMIN_JWT_SECRET=${ADMIN_JWT_SECRET}
+      # แบนเนอร์ยินยอมคุกกี้ของมหาวิทยาลัย (ว่าง = ไม่แสดง)
+      - PSU_CONSENT_SITE_KEY=${PSU_CONSENT_SITE_KEY:-}
       # The admin password is NOT an env var — it lives in the database as one
       # bcrypt hash, set with `node scripts/admin.js --rotate-password`.
       # ADMIN_PASSWORD_AUTH_EXTRA was removed 2026-07-28 (see RUNBOOK §10).
