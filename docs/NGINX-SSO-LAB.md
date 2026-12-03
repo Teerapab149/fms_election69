@@ -67,6 +67,12 @@ All migrations have been successfully applied.
 /api/auth/session 200
 /admin 307 http://localhost:8182/admin/login
 PASS: production NextAuth session 200, 8192B ID token preserved, refreshed cookies received, isAdmin=false
+```
+
+That run predates the app change below. The check now feeds the same 8KB
+legacy session in and expects it back without `id_token`, as one small cookie.
+
+```text
 nginx: configuration file /etc/nginx/nginx.conf test is successful
 ```
 
@@ -99,7 +105,11 @@ for more-specific location overrides. Reload only after validation. Retest with
 a **new login**, then session refresh and logout. If the 502 persists, inspect
 the actual error; don't keep increasing buffer sizes blindly. Rollback is
 removing the include and restoring the backed-up settings, testing, reloading.
-No application change removes `id_token`; SSO logout remains intact.
+The app no longer keeps `id_token` in the session cookie (`src/lib/auth.js`,
+`jwt` callback), so a new login produces one small session cookie whatever the
+SSO puts in its token. Logout still goes to the PSU end-session endpoint, but
+without `id_token_hint`. Depending on how the SSO is set up, it may show its own
+logout page instead of sending the user straight back. Test logout after deploy.
 
 Other nginx settings the application depends on (full example in `docs/STAFF-IT-GUIDE.md` section 3.8):
 `proxy_set_header Host $http_host;` (browsers are judged by `Sec-Fetch-Site`; `Origin` against `Host` is the check for clients that do not send it),

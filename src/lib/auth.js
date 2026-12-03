@@ -217,11 +217,15 @@ export const authOptions = {
   secret: process.env.NEXTAUTH_SECRET,
 
   callbacks: {
-    async jwt({ token, user, account }) {
-      // ✅ Capture ID Token from provider for Logout
-      if (account && account.id_token) {
-        token.id_token = account.id_token;
-      }
+    async jwt({ token, user }) {
+      // The PSU id_token is deliberately NOT kept in the token. The token is the
+      // session cookie itself, and an SSO id_token with its claims made the cookie
+      // big enough to be split into several Set-Cookie headers on the login
+      // callback, which nginx in front of the app rejected with 502 "upstream sent
+      // too big header". Logout still goes to the SSO end-session endpoint, just
+      // without id_token_hint (every caller checks session?.id_token first).
+      // The delete also drops it from sessions signed in before this change.
+      delete token.id_token;
 
       // ขั้นตอนนี้สำคัญ: 'user' จะมีค่าเฉพาะตอน Sign In ครั้งแรกเท่านั้น
       if (user) {
@@ -306,8 +310,6 @@ export const authOptions = {
         session.user.isVoted = token.isVoted;
         session.user.facultyId = token.facultyId;
         session.user.departmentId = token.departmentId;
-        // ✅ Pass ID Token to client for Logout
-        session.id_token = token.id_token;
       }
       return session;
     },
