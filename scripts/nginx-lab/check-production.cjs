@@ -1,4 +1,6 @@
 // Synthetic session, signed ONLY with the isolated lab's public test secret.
+// It carries an 8KB id_token the way sessions did before the app stopped storing
+// one, so the check proves an old oversized session shrinks on its next refresh.
 const http = require('node:http');
 const assert = require('node:assert/strict');
 const { encode } = require('next-auth/jwt');
@@ -20,10 +22,13 @@ const { SessionStore, defaultCookies } = require('../../node_modules/next-auth/c
         try {
           assert.equal(res.statusCode, 200);
           const session = JSON.parse(body);
-          assert.equal(session.id_token.length, 8192);
+          assert.equal(session.id_token, undefined);
           assert.equal(session.user.isAdmin, false);
-          assert.ok(res.headers['set-cookie']?.length >= 3);
-          console.log('PASS: production NextAuth session 200, 8192B ID token preserved, refreshed cookies received, isAdmin=false');
+          const live = (res.headers['set-cookie'] || []).filter(c => c.startsWith('next-auth.session-token') && !/Max-Age=0|1970/.test(c));
+          assert.equal(live.length, 1);
+          assert.ok(live[0].startsWith('next-auth.session-token='));
+          assert.ok(live[0].length < 4096);
+          console.log(`PASS: production NextAuth session 200, id_token dropped, refreshed cookie is one ${live[0].length}B chunk, isAdmin=false`);
           resolve();
         } catch (error) { reject(error); }
       });
